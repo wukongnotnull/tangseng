@@ -1,39 +1,71 @@
 # 本地定位与导出
 
-在临时目录生成分析文件。下面的 `$input` 指本轮输入音频，`$work` 指已经创建的临时目录，`$skill_dir` 指技能所在目录，`$output` 指待导出的成品路径。
+在临时目录生成分析与中间文件。下面的 `$input` 指本轮输入音频，`$work` 指已经创建的临时目录，`$skill_dir` 指技能所在目录，`$output` 指待导出的成品路径。
 
-## 定位切口
+## 1. 解码到统一 PCM 时间轴并定位切口
+
+`.m4a`/AAC/MP3 等封装可能带容器起始偏移（`start`）或编码填充。先同步解码出分析文件 `asr.wav` 和剪辑工作文件 `edit-input.wav`，保证转写、能量分析、切口区间与渲染共用同一条精确 PCM 时间轴：
 
 ```sh
 ffprobe -v error -select_streams a:0 \
-  -show_entries stream=codec_name,sample_rate,channels:format=duration -of json "$input"
+  -show_entries stream=codec_name,sample_rate,channels,bit_rate:format=duration -of json "$input"
 ffmpeg -nostdin -n -i "$input" -map 0:a:0 -ar 16000 -ac 1 -c:a pcm_s16le "$work/asr.wav"
-ffmpeg -nostdin -hide_banner -nostats -i "$input" \
-  -map 0:a:0 -af 'silencedetect=noise=-38dB:d=0.22' -f null - 2> "$work/silence.log"
+ffmpeg -nostdin -n -i "$input" -map 0:a:0 -c:a pcm_s16le "$work/edit-input.wav"
+ffmpeg -nostdin -hide_banner -nostats -i "$work/edit-input.wav" \
+  -map 0:a:0 -af 'silencedetect=noise=-38dB:d=0.15' -f null - 2> "$work/silence.log"
 ```
 
-将 `asr.wav` 交给现有的本地转写工具，选择对应的录音语言并保留时间戳。若现有工具是 `whisper-cli`，按其帮助指定已可用的模型和 JSON 输出。疑似合并或漏转的重读可在安静点附近截取小段，保留上下文后重新转写。
-
-静音检测只提供候选边界。示例阈值适用于较干净的单人口播，需按素材的底噪和音量调整。寻找很短的剪接点时可降低最短检测时长。缩短长停顿时，可先用较宽松的阈值找整段停顿，再用更严格的阈值标出其中可安全缩短的安静区间。确认有无轻声、尾音和呼吸后再定切口。
-
-## 渲染已确认的区间
-
-`cuts.json` 是按时间升序排列的 `[起始秒, 结束秒]` 数组，单位为秒，起点包含在删除区间内，终点对应恢复保留的位置。例如 `[[12.48, 15.36], [41.20, 43.05]]`。用本轮输入的时间轴，复查短片转写时先加上短片起点。
-
-脚本需要 Python 3 和单声道或双声道的 16 位 PCM WAV。分析用的 16 kHz 单声道文件留给转写。剪接用的工作文件应保留口播的声道和采样率。需要保留更多声道或更高位深时，使用支持该格式的剪辑工具处理同一份区间。
+使用本地 `whisper-cli`（若不在 `$PATH` 中，可排查 `~/.cache/whisper.cpp/` 等常见本地目录）带词级时间戳转写。长口播或密集重读时加上 `-mc 0` 关闭跨段上下文，可避免模型陷入整段复读幻觉：
 
 ```sh
-ffmpeg -nostdin -n -i "$input" -map 0:a:0 -c:a pcm_s16le "$work/edit-input.wav"
+whisper-cli -m /path/to/ggml-small.bin -l zh -mc 0 -ojf -of "$work/asr" -f "$work/asr.wav"
+```
+
+转写仍可能合并相邻重读或拉伸时间戳，结合随附的 `analyze_audio.py` 查看 10 ms RMS 分位数与语音段起止，比对语音段时长与字数；有疑点时直接截取短片段试听确认：
+
+```sh
+python3 "$skill_dir/scripts/analyze_audio.py" bursts "$work/edit-input.wav" --start 0 --end 120
+ffmpeg -nostdin -y -ss 103 -to 143 -i "$work/edit-input.wav" -c:a libmp3lame -b:a 128k "$work/check.mp3"
+```
+
+## 2. 校验与渲染去重区间
+
+`cuts.json` 是按工作 WAV 时间轴升序排列、互不重叠的 `[起始秒, 结束秒]` 数组，例如 `[[6.70, 8.85], [10.45, 12.60]]`。渲染前先校验边界响度（确认两端均落在安静区，避免切到清辅音或尾音）：
+
+```sh
+python3 "$skill_dir/scripts/analyze_audio.py" validate-cuts "$work/edit-input.wav" "$work/cuts.json"
 python3 "$skill_dir/scripts/render_cuts.py" "$work/edit-input.wav" "$work/cuts.json" "$work/edited.wav"
 ```
 
-脚本报告删除区间数量和剪前、剪后时长。后续节奏调整可继续用 `edited.wav`，前提是定位和剪辑都使用同一份输入。如果成品用 MP3，再编码一次即可，码率按用户要求选择。下面以 192 kbps 为例。
+`render_cuts.py` 要求单声道或双声道 16 位 PCM WAV，且不会覆盖已有输出文件；需要重新渲染时先删除旧的 `$work/edited.wav`。
+
+## 3. 节奏优化（修剪至统一静音时长）
+
+在无损去重版 `$work/edited.wav` 上继续做统一静音修剪（以目标 `0.26 s` 为例）：
 
 ```sh
-ffmpeg -nostdin -n -i "$work/edited.wav" -c:a libmp3lame -b:a 192k "$output"
+python3 "$skill_dir/scripts/analyze_audio.py" pace-cuts "$work/edited.wav" "$work/pace_cuts.json" --target 0.26
+python3 "$skill_dir/scripts/render_cuts.py" "$work/edited.wav" "$work/pace_cuts.json" "$work/paced.wav"
+python3 "$skill_dir/scripts/analyze_audio.py" check-silences "$work/paced.wav" --target 0.26
+```
+
+`pace-cuts` 默认采用 `-48 dB` 门限并自动吸收长静音内孤立的微弱杂音（`<= 0.12 s` 且峰值 `< -38 dB`），将内部静音按前 `54%`（字尾衰减）+ 后 `46%`（字头起音）保留 `0.26 s`；如需保留片头片尾原始静音可加 `--keep-ends`。
+
+## 4. 导出与成品核验
+
+从无损中间文件（`$work/edited.wav` 或 `$work/paced.wav`）按目标格式单次编码，避免二次有损压缩：
+
+```sh
+# 导出 M4A (AAC 192 kbps)
+ffmpeg -nostdin -y -i "$work/edited.wav" -c:a aac -b:a 192k -movflags +faststart "$output"
+
+# 或导出 MP3 (192 kbps)
+ffmpeg -nostdin -y -i "$work/edited.wav" -c:a libmp3lame -b:a 192k "$output"
+
+# 核验解码与时长
 ffprobe -v error -select_streams a:0 \
-  -show_entries stream=codec_name,sample_rate,channels:format=duration -of json "$output"
+  -show_entries stream=codec_name,sample_rate,channels,bit_rate:format=duration -of json "$output"
 ffmpeg -nostdin -v error -xerror -i "$output" -map 0:a:0 -f null -
 ```
 
-用户要求 WAV 时可直接使用剪接脚本输出。核对成品中的切口时，从原时间点减去前面已经删除的时长。MP3 时长可能含少量编码填充，可结合无损中间文件的采样帧数核验。
+对去重成品建议重采样无损中间文件后再跑一次 `-mc 0` 转写逐句核对文稿，并抽取紧凑接缝短片段直接试听。向用户标注待复核时间点时，需用原时间点减去此前所有已删除区间之和，换算为成品时间轴。
