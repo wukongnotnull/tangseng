@@ -1,0 +1,16 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "tangseng",
+  "displayName": "悟空非空也",
+  "description": "公众号写作、社交封面图、口播音频剪辑、视频脚本和 HTML 幻灯片技能。",
+  "author": {
+    "name": "wukongnotnull"
+  },
+  "repository": "https://github.com/wukongnotnull/tangseng",
+  "suggestedPrompts": [
+    "为这篇公众号文章拟 5 个标题",
+    "把这份素材改编成视频脚本和分镜",
+    "检查这段中文的错别字和病句"
+  ],
+  "keywords": ["writing", "content-creation", "wechat", "video"]
+}

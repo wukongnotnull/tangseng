@@ -1,6 +1,6 @@
 # tangseng
 
-悟空非空也的自媒体创作工具，提供公众号写作、社交封面图、口播音频剪辑、视频脚本和 HTML 幻灯片制作技能。支持 Codex、Claude Code 和提供 Skills 功能的 ChatGPT 账号。
+悟空非空也的自媒体创作工具，提供公众号写作、社交封面图、口播音频剪辑、视频脚本和 HTML 幻灯片制作技能。支持 Codex、Claude Code、Antigravity 和提供 Skills 功能的 ChatGPT 账号。
 
 ## 安装
 
@@ -39,6 +39,25 @@ ChatGPT 会在支持文件生成的对话中提供文档、HTML 或图片的下�
 
 安装后，可以在 Claude Code 中输入 `/tangseng:wk-gzh-writer` 等命令，也可以直接说明创作需求。
 
+### Antigravity
+
+使用 Antigravity CLI 从 GitHub 安装：
+
+```bash
+agy plugin install https://github.com/wukongnotnull/tangseng
+agy plugin list
+```
+
+也可以在本地仓库目录安装：
+
+```bash
+agy plugin install .
+```
+
+安装后，在 Antigravity App 的 **Customizations > Installed** 中查看插件；在聊天中输入 `/wk-gzh-title` 等技能名即可调用。不使用 CLI 时，可将插件目录放到 Antigravity App/IDE 工作区的 `.agents/plugins/tangseng/`，或全局目录 `~/.gemini/config/plugins/tangseng/`。
+
+更多信息见 [Antigravity 插件文档](https://antigravity.google/docs/plugins)和[技能目录说明](https://antigravity.google/docs/skills)。
+
 ## 技能
 
 | 技能 | 用途 |
@@ -58,11 +77,17 @@ ChatGPT 会在支持文件生成的对话中提供文档、HTML 或图片的下�
 
 ## 本地开发
 
-在仓库根目录执行以下命令，分别验证插件和市场清单：
+在仓库根目录执行以下命令，分别验证 Claude Code 的插件和市场清单：
 
 ```bash
 claude plugin validate .claude-plugin/plugin.json
 claude plugin validate .claude-plugin/marketplace.json
+```
+
+验证 Antigravity 插件及其技能：
+
+```bash
+agy plugin validate .
 ```
 
 在 Claude Code 中试用本地版本：
