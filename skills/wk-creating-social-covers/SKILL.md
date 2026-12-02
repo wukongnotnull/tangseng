@@ -10,7 +10,7 @@ Create a readable creator cover from a topic or headline, using the platform sur
 ## Workflow
 
 1. **Resolve the surface and copy.** Preserve a supplied title or cover theme verbatim. Keep requested line breaks and emphasis (for example, highlighting “mods” or “骗局”). Condense only when the user asks for shorter copy. For X Articles requests, create only the article header; do not generate an X profile banner.
-2. **Use the creator portrait.** Reference [`assets/character-reference.png`](assets/character-reference.png), relative to this guide, by default. Preserve the light comic style, visible face, short dark hair, thin silver glasses, and white crew-neck shirt. Adjust scale and placement for the cover. If the user supplies or requests a different portrait, use it instead. Avoid official logos, product icons, watermarks, extra slogans, and clutter.
+2. **Use the creator portrait verbatim (never modify it).** Composite [`assets/character-reference.png`](assets/character-reference.png), relative to this guide, directly onto the cover without modifying the portrait image itself — do not let `imagegen` redraw, restyle, or change the face, expression, hair, glasses, or clothing. Generate the background and typography without a person (reserving a clear area for the portrait), then composite the original transparent portrait PNG with only uniform scaling, placement, and an optional soft drop shadow behind the cutout. If the user supplies or requests a different portrait, use it unmodified instead. Avoid official logos, product icons, watermarks, extra slogans, and clutter.
 3. **Choose the output set and size.** Make one cover for an article/header request unless the user asks for variants. For video-cover requests, make four independently composed versions by default. When the user specifies ratios, make only those versions.
 
    | Surface | Ratio and target pixels |
@@ -29,4 +29,5 @@ Create a readable creator cover from a topic or headline, using the platform sur
 - Generating an X profile banner as part of an X Articles cover request.
 - Omitting a ratio from the default video-cover set.
 - Changing, abbreviating, or dropping words from the provided title.
+- Letting the image generator redraw, restyle, or alter the creator portrait instead of compositing the original portrait image unmodified.
 - Claiming target dimensions without checking the exported file.
