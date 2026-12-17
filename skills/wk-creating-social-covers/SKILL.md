@@ -11,11 +11,11 @@ Create a readable creator cover from a topic or headline, using the platform sur
 
 1. **Resolve the surface and copy.** Preserve a supplied title or cover theme verbatim. Keep requested line breaks and emphasis (for example, highlighting “mods” or “骗局”). Condense only when the user asks for shorter copy. For X Articles requests, create only the article header; do not generate an X profile banner.
 2. **Use the creator portrait verbatim (never modify it).** Composite [`assets/character-reference.png`](assets/character-reference.png), relative to this guide, directly onto the cover without modifying the portrait image itself — do not let `imagegen` redraw, restyle, or change the face, expression, hair, glasses, or clothing. Generate the background and typography without a person (reserving a clear area for the portrait), then composite the original transparent portrait PNG with only uniform scaling, placement, and an optional soft drop shadow behind the cutout. If the user supplies or requests a different portrait, use it unmodified instead. Avoid official logos, product icons, watermarks, extra slogans, and clutter.
-3. **Choose the output set and size.** Make one cover for an article/header request unless the user asks for variants. For video-cover requests, make four independently composed versions by default. When the user specifies ratios, make only those versions.
+3. **Choose the output set and size.** Make one cover for an article/header request unless the user asks for variants. For video-cover requests, make three independently composed versions by default. When the user specifies ratios, make only those versions.
 
    | Surface | Ratio and target pixels |
    |---|---|
-   | Video cover | 16:9 — 1920×1080; 4:3 — 1600×1200; 3:4 — 1536×2048; 9:16 — 1080×1920 |
+   | Video cover | 16:9 — 1920×1080; 4:3 — 1600×1200; 3:4 — 1536×2048 |
    | WeChat Official Account lead cover | 2.35:1 — 900×383 |
    | X Articles header | 5:2 — 1500×600 |
 
