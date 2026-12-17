@@ -17,6 +17,7 @@
     "./skills/wk-video-script",
     "./skills/wk-edit-narration",
     "./skills/wk-check-chinese-grammar",
-    "./skills/wk-publish-review"
+    "./skills/wk-publish-review",
+    "./skills/wk-social-drafts"
   ]
 }

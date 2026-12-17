@@ -74,6 +74,7 @@ agy plugin install .
 | `wk-html-slides-amber-classified` | 制作琥珀色风格的 HTML 幻灯片 |
 | `wk-check-chinese-grammar` | 检查错别字、辨析病句和讲解现代汉语语法 |
 | `wk-publish-review` | 审核笔记、短视频和广告素材的发布风险 |
+| `wk-social-drafts` | 将短帖同步保存到 Threads、X、微信公众号贴图和知乎想法草稿箱 |
 
 ## 本地开发
 

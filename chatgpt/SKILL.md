@@ -21,6 +21,7 @@ description: 为公众号和视频创作内容，并审核笔记、短视频和�
 | 把演讲稿、PPT 文案或大纲做成 HTML 幻灯片 | [wk-html-slides-amber-classified](references/wk-html-slides-amber-classified/guide.md) |
 | 校对中文、检查错别字、辨析病句或讲解中文语法 | [wk-check-chinese-grammar](references/wk-check-chinese-grammar/guide.md) |
 | 审核笔记、短视频和广告素材的发布风险 | [wk-publish-review](references/wk-publish-review/guide.md) |
+| 将短帖同步保存到 Threads、X、公众号贴图和知乎想法草稿箱 | [wk-social-drafts](references/wk-social-drafts/guide.md) |
 
 指南中的相对路径以该指南所在的目录为准。按需读取引用的资料、示例和模板。
 
